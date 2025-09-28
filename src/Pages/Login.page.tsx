@@ -12,14 +12,14 @@ import { TfiBolt } from "react-icons/tfi";
 import { Link } from "react-router-dom";
 
 
+type LoginFormData = {
+  email: string;
+  password: string;
+};
+
 const Login = () => {
   const dispatch = useDispatch();
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const initialFormData = {
-    email: "",
-    password: "",
-  };
 
  
   const {
@@ -35,40 +35,70 @@ const Login = () => {
     resolver: joiResolver(loginSchema),
   });
   
-  const onSubmit = async (form: typeof initialFormData) => {
+  const onSubmit = async (formData: LoginFormData) => {
     try {
-      const token = await axios.post(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/users/login",
-        form,
-      );
-      localStorage.setItem("token", token.data);
-      toast.success("Login successful");
-
-      const rersedToken = jwtDecode(token.data) as { _id: string };
-
-      axios.defaults.headers.common["x-auth-token"] = token.data;
-      
-      const res = await axios.get(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/users/" +
-          rersedToken._id,
+      const response = await axios.post(
+        "http://localhost:8181/users/login",
+        formData,
       );
 
-      dispatch(userActions.login(res.data));
-      localStorage.setItem("user", JSON.stringify(res.data));
-      
-      
-    } catch (error: unknown) {
-      console.error("Login failed", error);
-      if (axios.isAxiosError(error) && error.response) {
-        toast.error(
-          `Login failed: ${error.response.data.message || error.response.data}`,
-        );
+      console.log("Login response:", response.data);
+
+      // בדוק אם יש token בתגובה
+      if (response.data && response.data.token) {
+        const token = response.data.token;
+
+        // וודא שה-token הוא string
+        if (typeof token !== "string") {
+          console.error("Token is not a string:", token);
+          toast.error("Invalid token received from server");
+          return;
+        }
+
+        // שמור את ה-token
+        localStorage.setItem("token", token);
+        axios.defaults.headers.common["x-auth-token"] = token;
+
+        // פענח את ה-token
+        const decodedToken = jwtDecode(token) as {
+          id: string;
+          isAdmin?: boolean;
+          isBusiness?: boolean;
+        };
+
+        // אם יש user בתגובה, השתמש בו
+        if (response.data.user) {
+          dispatch(userActions.login(response.data.user));
+          
+        } else {
+          // אחרת, קבל את פרטי המשתמש
+          const userResponse = await axios.get(
+            `http://localhost:8181/users/${decodedToken.id}`,
+          );
+
+          dispatch(
+            userActions.login({
+              user: userResponse.data,
+              token: token,
+            }),
+          );
+        }
+
+        toast.success("Login successful!");
+        
       } else {
-        toast.error("Login failed - server not responding");
+        console.error("No token in response:", response.data);
+        toast.error("Login failed - no token received");
+      }
+    } catch (error) {
+      console.error("Login failed:", error);
+      if (axios.isAxiosError(error) && error.response) {
+        toast.error(error.response.data.message || "Login failed");
+      } else {
+        toast.error("Login failed");
       }
     }
   };
-  
   return (
     <>
       <main className="flex h-screen w-[100%] flex-col bg-gray-100 dark:bg-gray-900">

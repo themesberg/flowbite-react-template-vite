@@ -9,15 +9,28 @@ const db = config.get('DB');
 exports.register = async (normalizedUser) => {
     if (db === "mongodb") {
         try {
-            const { email } = normalizedUser;
-            let user = await User.findOne({ email });
-            if (user) throw new Error("User already registered");
+            const existingUser = await User.findOne({ email: normalizedUser.email });
+            if (existingUser) {
+                return Promise.reject({ status: 400, message: "User already registered" });
+            }
 
-            user = new User(normalizedUser);
-            user = await user.save();
+            const user = new User(normalizedUser);
+            const savedUser = await user.save();
 
-            user = lodbash.pick(user, ["name", "email", "_id"]);
-            return Promise.resolve(user);
+            // הוסף יצירת token גם ברישום
+            const { generateAuthToken } = require('../../auth/Providers/jwt');
+            const token = generateAuthToken({
+                _id: savedUser._id.toString(),
+                isAdmin: savedUser.isAdmin || false,
+                isBusiness: savedUser.isBusiness || false
+            });
+
+            const userToReturn = lodbash.pick(savedUser, ["name", "email", "_id"]);
+
+            return Promise.resolve({
+                user: userToReturn,
+                token: token  // החזר גם token
+            });
         } catch (error) {
             error.status = 400;
             return Promise.reject(error);
@@ -25,7 +38,6 @@ exports.register = async (normalizedUser) => {
     }
     return Promise.resolve("registerUser new user not in mongodb");
 };
-
 exports.login = async ({ email, password }) => {
     if (db === "mongodb") {
         try {
@@ -47,7 +59,7 @@ exports.login = async ({ email, password }) => {
                 isBusiness: user.isBusiness || false
             });
 
-            const userToReturn = lodbash.pick(user, ["name", "email", "_id", "isBusiness", "isAdmin"]);
+            const userToReturn = lodbash.pick(user, ["name", "email", "_id", "isBusiness", "isAdmin", "isLoggedIn", "address", "phone", "image"]);
 
            
             return Promise.resolve({

@@ -60,7 +60,7 @@ const Favourites = () => {
 
       axios.defaults.headers.common["x-auth-token"] = token;
       await axios.patch(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards/" + cardId,
+        "http://localhost:8181/cards/" + cardId,
       );
 
       const card = cards.find((card) => card._id === cardId);
@@ -97,7 +97,7 @@ const Favourites = () => {
     const fetchData = async () => {
       try {
         const response = await axios.get(
-          "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards",
+          "http://localhost:8181/cards",
         );
         const userId = user?._id;
         const likedCards = response.data.filter((item: CardType) => {

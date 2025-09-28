@@ -76,43 +76,69 @@ const Register = () => {
 
   const onSubmit = async (form: RegisterFormData) => {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // הסר את copyPassword - הוא רק לוולידציה
       const { copyPassword, ...formDataForServer } = form;
+      console.log("Form Data to be sent:", formDataForServer, copyPassword);
+      
 
-      const token = await axios.post(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/users",
+      // שלב 1: רישום
+      const registerResponse = await axios.post(
+        "http://localhost:8181/users", // הוסף /register
         formDataForServer,
       );
+      console.log("Registration response:", registerResponse.data);
 
-    
-      localStorage.setItem("token", token.data);
-      toast.success("Registration successful");
+
+      // אם הרישום הצליח, תודיע למשתמש
+      toast.success("Registration successful! Please login.");
+
+      // שלב 2: התחברות אוטומטית אחרי רישום
       const loginResponse = await axios.post(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/users/login", 
+        "http://localhost:8181/users/login",
         {
           email: form.email,
-          password: form.password
+          password: form.password,
         },
       );
-      localStorage.setItem("token", loginResponse.data);
-      dispatch(userActions.login(loginResponse.data));
 
+      // בדוק שיש token בתגובה
+      if (loginResponse.data.token) {
+        // שמור את ה-token
+        localStorage.setItem("token", loginResponse.data.token);
 
-      const decodedToken = jwtDecode(token.data ) as { _id: string };
-      axios.defaults.headers.common["x-auth-token"] = token.data;
+        // הגדר את ה-token כ-default header לכל הבקשות
+        axios.defaults.headers.common["x-auth-token"] =
+          loginResponse.data.token;
 
-      const userResponse = await axios.get(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/users/" +
-          decodedToken._id,
-      );
+        // פענח את ה-token כדי לקבל את ה-ID
+        const decodedToken = jwtDecode(loginResponse.data.token) as {
+          id: string; // שים לב: id ולא _id
+          isAdmin?: boolean;
+          isBusiness?: boolean;
+        };
 
-      dispatch(userActions.register(userResponse.data));
-      
+        // שלב 3: קבל את פרטי המשתמש המלאים
+        const userResponse = await axios.get(
+          `http://localhost:8181/users/${decodedToken.id}`,
+        );
+
+        // שמור ב-Redux
+        dispatch(
+          userActions.login({
+            user: userResponse.data,
+            token: loginResponse.data.token,
+          }),
+        );
+
+        // שלב 4: קבל את פרטי המשתמש המלאים
+        // פענח את ה-token כדי לקבל את ה-Iך
+
+      }
     } catch (error) {
       console.error("Registration failed", error);
       if (axios.isAxiosError(error) && error.response) {
         toast.error(
-          `Registration failed: ${error.response.data.message || error.response.data}`,
+          `Failed: ${error.response.data.message || error.response.data}`,
         );
       } else {
         toast.error("Registration failed: " + (error as Error).message);

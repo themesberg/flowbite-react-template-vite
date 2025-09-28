@@ -87,9 +87,7 @@ const MyCards = () => {
 
       axios.defaults.headers.common["x-auth-token"] = token;
 
-      await axios.delete(
-        `https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards/${cardId}`,
-      );
+      await axios.delete(`http://localhost:8181/cards/${cardId}`);
 
       setCards((prevCards) => prevCards.filter((card) => card._id !== cardId));
 
@@ -121,9 +119,7 @@ const MyCards = () => {
     try {
       const token = localStorage.getItem("token");
       axios.defaults.headers.common["x-auth-token"] = token;
-      await axios.patch(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards/" + cardId,
-      );
+      await axios.patch("http://localhost:8181/cards/" + cardId);
 
       const card = cards.find((card) => card._id === cardId);
 
@@ -157,9 +153,7 @@ const MyCards = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(
-          "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards",
-        );
+        const response = await axios.get("http://localhost:8181/cards/");
 
         const userCards = response.data.filter(
           (card: CardType) => card.user_id === user?._id,

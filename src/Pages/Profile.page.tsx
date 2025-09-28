@@ -1,6 +1,16 @@
-import { User, Mail, Phone, MapPin, Globe, Calendar, Shield, Edit3, Camera,} from "lucide-react";
-import {  useDispatch } from "react-redux";
-import {  userActions } from "../store/userSlice";
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Globe,
+  Calendar,
+  Shield,
+  Edit3,
+  Camera,
+} from "lucide-react";
+import { useDispatch } from "react-redux";
+import { userActions } from "../store/userSlice";
 import { Spinner } from "flowbite-react";
 import useAuth from "../hooks/useAuth";
 import { EditProfile } from "../components/EditProfile";
@@ -14,7 +24,6 @@ const Profile = () => {
   const openEditModal = () => setIsEditModalOpen(true);
   const closeEditModal = () => setIsEditModalOpen(false);
 
-
   if (!user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
@@ -27,7 +36,15 @@ const Profile = () => {
     );
   }
 
-  const fullName = `${user.name.first || ""} ${user.name.last || ""}`;
+  // תיקון כאן - גישה נכונה לשם
+  const fullName = user.name
+    ? `${user.name.first || ""} ${user.name.middle || ""} ${user.name.last || ""}`.trim()
+    : "User Profile";
+
+  const email = user.email || "Not provided";
+  const phone = user.phone || "Not provided";
+  const country = user.address?.country || "Not provided";
+  const city = user.address?.city || "Not provided";
 
   return (
     <>
@@ -37,7 +54,7 @@ const Profile = () => {
             <div className="relative mb-6 inline-block">
               <div className="flex h-32 w-32 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 text-4xl font-bold text-white shadow-2xl dark:from-blue-400 dark:to-indigo-500">
                 <img
-                  src={user.image?.url}
+                  src={user.image?.url || "https://gravatar.com/avatar/0.png"}
                   alt="Profile"
                   className="h-32 w-32 rounded-3xl"
                 />
@@ -49,13 +66,17 @@ const Profile = () => {
             </div>
 
             <h1 className="mb-2 text-3xl font-bold text-gray-900 sm:text-4xl dark:text-white">
-              {fullName || "User Profile"}
+              {fullName}
             </h1>
 
             <div className="mb-6 inline-flex items-center gap-2 rounded-tr-2xl rounded-bl-2xl bg-gradient-to-r from-blue-100 to-indigo-100 px-4 py-2 dark:from-blue-900/30 dark:to-indigo-900/30">
               <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
-                {user.isAdmin ? "Administrator" : "User"}
+                {user.isAdmin
+                  ? "Administrator"
+                  : user.isBusiness
+                    ? "Business User"
+                    : "Regular User"}
               </span>
             </div>
 
@@ -85,7 +106,7 @@ const Profile = () => {
                       Email
                     </p>
                     <p className="truncate text-lg font-semibold text-gray-900 dark:text-white">
-                      {user.email || "Not provided"}
+                      {email}
                     </p>
                   </div>
                 </div>
@@ -98,7 +119,7 @@ const Profile = () => {
                       Phone
                     </p>
                     <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                      {user.phone || "Not provided"}
+                      {phone}
                     </p>
                   </div>
                 </div>
@@ -132,7 +153,7 @@ const Profile = () => {
                       Country
                     </p>
                     <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                      {user.address?.country || "Not provided"}
+                      {country}
                     </p>
                   </div>
                 </div>
@@ -145,7 +166,7 @@ const Profile = () => {
                       City
                     </p>
                     <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                      {user.address?.city || "Not provided"}
+                      {city}
                     </p>
                   </div>
                 </div>

@@ -34,7 +34,7 @@ function Heder() {
         className="self-center text-xl font-semibold whitespace-nowrap dark:text-white dark:shadow-gray-100"
         id="logo"
       >
-        Bcard
+        WebDev
       </Link>
 
       <NavbarToggle />

@@ -106,7 +106,7 @@ const CreateCard = () => {
       console.log("Sending data to API:", apiData);
 
       const response = await axios.post(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards",
+        "http://localhost:8181/cards/",
         apiData,
       );
 

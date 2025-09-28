@@ -62,9 +62,7 @@ const Home = () => {
       const token = localStorage.getItem("token");
 
       axios.defaults.headers.common["x-auth-token"] = token;
-      await axios.patch(
-        "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards/" + cardId,
-      );
+      await axios.patch("http://localhost:8181/cards/" + cardId);
 
       const card = cards.find((card) => card._id === cardId);
 
@@ -99,9 +97,7 @@ const Home = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(
-          "https://monkfish-app-z9uza.ondigitalocean.app/bcard2/cards",
-        );
+        const response = await axios.get("http://localhost:8181/cards");
         setCards(response.data);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -150,12 +146,12 @@ const Home = () => {
     <>
       <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
         <div className="containerTitle mx-auto pt-5 pb-3 pl-5">
-          <h1 className="title text-black dark:text-white">Cards Page</h1>
+          <h1 className="title text-9xl text-gray-900 pb-[30px] dark:text-gray-100">
+            Website development
+          </h1>
           <h4 className="subtitle text-gray-900 dark:text-gray-100">
-            here you can find business cards from all categories
-          </h4>
-          <h4 className=" subtitle   text-gray-900 dark:text-gray-100">
-          *To see more details about the ticket, click on it.
+            Want a site with huge returns every month! Here you can make your
+            dream come true.
           </h4>
         </div>
         <hr id="line" className="border-gray-200 dark:border-gray-700" />
@@ -163,8 +159,9 @@ const Home = () => {
         <div className="card flex flex-wrap justify-center gap-4 p-5 pt-15 shadow-lg transition-shadow duration-300 ease-in-out">
           {currentCards.map((card) => {
             const isLiked = card.likes.includes(user?._id + "");
-            
+
             return (
+              
               <Card
                 key={card._id}
                 imgAlt={card.image.alt}
@@ -239,7 +236,6 @@ const Home = () => {
               totalPages={totalPages}
               onPageChange={onPageChange}
               showIcons
-              
             />
           </div>
         )}
